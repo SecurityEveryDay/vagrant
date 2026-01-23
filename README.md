@@ -120,14 +120,15 @@ Vagrant.configure("2") do |config|
   GRUPO_VBOX = "/SecDay"
   # Box base
   config.vm.box = "SecDay/ubuntu"
-  config.vm.hostname = "ubuntu.local"
+  config.vm.hostname = "secday.local"
   config.vm.box_version = "1.0.1"
   config.vm.network "private_network", ip: "192.168.56.10"
-  config.vm.network "forwarded_port", guest: 22, host: 2221, protocol: "tcp", auto_correct: true
+  config.vm.network "forwarded_port", guest: 22, host: 2299, protocol: "tcp", auto_correct: true
   config.ssh.username = "vagrant"
   config.ssh.password = "vagrant"
+  config.ssh.insert_key = true
   config.vm.provision "shell",
-    inline: "apt-get update && apt-get install virtualbox-guest-additions-iso -y && reboot"
+    inline: "apt-get update && apt-get install virtualbox-guest-additions-iso -y && sudo apt install python3-pip -y net-tools -y"
 
   # Nome da VM no VirtualBox
   config.vm.provider "virtualbox" do |vb|
@@ -203,15 +204,20 @@ Vagrant.configure("2") do |config|
   GRUPO_VBOX = "/SecDay"
   config.vm.box = "SecDay/windows_2022"
   config.vm.hostname = "windows2022"
+  config.vm.box_version = "1.0.0"
+  config.vm.hostname = "SECDAY-WIN2022"
   config.vm.network "private_network", ip: "192.168.56.11"
-  config.winrm.timeout = 600
   config.vm.network "forwarded_port", guest: 3389, host: 33891, protocol: "tcp", auto_correct: true
   config.vm.communicator = "winrm"
+  config.winrm.username = "vagrant"
+  config.winrm.password = "vagrant"
+  config.winrm.timeout = 600
+  config.winrm.retry_limit = 30
 
   # Configuração do VirtualBox
   config.vm.provider "virtualbox" do |vb|
-    vb.name = "windows_2022-SecDay"
-    vb.memory = "4096"
+    vb.name = "windows22-SecDay"
+    vb.memory = "2048"
     vb.cpus = 2
     vb.customize ["modifyvm", :id, "--groups", "/secday"]
   end
