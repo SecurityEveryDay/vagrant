@@ -48,6 +48,8 @@ Neste guia vamos usar:
 8. **macOS** gerenciador de pacotes [brew](https://brew.sh/) instalado
 9. **Ubuntu/Debian**: wget instalado e pacotes apt atualizados `apt update -y && apt install wget -y`
 
+> **Atenção — Windows com Docker Desktop, WSL2 ou Hyper-V:** com o Hyper-V ligado, o VirtualBox roda em um modo de compatibilidade e a VM **Windows** pode congelar alguns minutos depois do boot (parece que "caiu a rede"). Os exemplos de Vagrantfile do Windows abaixo já trazem a correção (`--paravirtprovider none`). Veja também a seção [9. Dicas finais](#9-dicas-finais).
+
 ---
 
 ## 3. Instalação
@@ -106,10 +108,10 @@ cd C:\vagrant\linux-ubuntu
 ### 5.2. Inicializar o Vagrantfile
 
 ```powershell
-vagrant init secday/ubuntu
+vagrant init SecDay/ubuntu
 ```
 
-Isso cria um `Vagrantfile` básico usando a box `ubuntu/focal64`.
+Isso cria um `Vagrantfile` básico usando a box `SecDay/ubuntu`.
 
 ### 5.3. Exemplo de Vagrantfile para Linux (SSH) da SecDay
 
@@ -128,14 +130,14 @@ Vagrant.configure("2") do |config|
   config.ssh.password = "vagrant"
   config.ssh.insert_key = true
   config.vm.provision "shell",
-    inline: "apt-get update && apt-get install virtualbox-guest-additions-iso -y && sudo apt install python3-pip -y net-tools -y"
+    inline: "apt-get update && apt-get install -y python3-pip net-tools"
 
   # Nome da VM no VirtualBox
   config.vm.provider "virtualbox" do |vb|
     vb.name = "Ubuntu-SecDay"
     vb.memory = "1024"
     vb.cpus = 1
-    vb.customize ["modifyvm", :id, "--groups", "/secday"]
+    vb.customize ["modifyvm", :id, "--groups", GRUPO_VBOX]
   end
 
 end
@@ -153,9 +155,9 @@ O Vagrant irá:
 
 1. Baixar a box (primeira vez), esse processo pode levar alguns minutos, a imagem `SecDay/ubuntu` tem em media 2GB de tamanho, então, dependendo da velocidade da sua internet, isso pode levar um tempo.
     
-3. Criar a VM no VirtualBox
+2. Criar a VM no VirtualBox
     
-4. Iniciar a VM
+3. Iniciar a VM
     
 
 ### 5.5. Acessar a VM via SSH
@@ -172,7 +174,7 @@ Para sair da VM:
 exit
 ```
 
-### 5.5. Destruir a VM
+### 5.6. Destruir a VM
 
 ```
 vagrant destroy
@@ -203,7 +205,6 @@ vagrant init SecDay/windows_2022
 Vagrant.configure("2") do |config|
   GRUPO_VBOX = "/SecDay"
   config.vm.box = "SecDay/windows_2022"
-  config.vm.hostname = "windows2022"
   config.vm.box_version = "1.0.0"
   config.vm.hostname = "SECDAY-WIN2022"
   config.vm.network "private_network", ip: "192.168.56.11"
@@ -217,9 +218,12 @@ Vagrant.configure("2") do |config|
   # Configuração do VirtualBox
   config.vm.provider "virtualbox" do |vb|
     vb.name = "windows22-SecDay"
-    vb.memory = "2048"
+    vb.memory = "4096"
     vb.cpus = 2
-    vb.customize ["modifyvm", :id, "--groups", "/secday"]
+    vb.customize ["modifyvm", :id, "--groups", GRUPO_VBOX]
+    # Evita que o Windows congele quando o host tem Hyper-V ligado
+    # (Docker Desktop, WSL2). Sem efeito negativo nos demais casos.
+    vb.customize ["modifyvm", :id, "--paravirtprovider", "none"]
   end
 end
 ```
@@ -245,7 +249,7 @@ Isso irá remover a VM criada e todos os seus arquivos. Uma mensagem de confirma
 ---
 ## 7. Criando uma VM Kali da SecDay
 
-### 7.1. Criar a pasta do projeto Windows
+### 7.1. Criar a pasta do projeto Kali
 
 ```powershell
 mkdir C:\vagrant\kali
@@ -276,7 +280,7 @@ Vagrant.configure("2") do |config|
      vb.memory = 2048
      vb.cpus   = 1
      vb.name   = "kali-SecDay"
-     vb.customize ["modifyvm", :id, "--groups", "/secday"]
+     vb.customize ["modifyvm", :id, "--groups", GRUPO_VBOX]
    end
 end
 ```
@@ -369,7 +373,13 @@ vagrant box update
     
 - Evite abrir/alterar a VM diretamente pelo VirtualBox enquanto o Vagrant está gerenciando a máquina.
 
-- Caso você precise alterar o diretório onde as imagens são armazenadas devido à falta de espaço em disco, abra o terminal PowerShell e execute o comando: `$env:VAGRANT_HOME = "D:\TMP\vagrantbox\"` (Altere o caminho para o diretório no disco onde você possui espaço disponível.)
+- Caso você precise alterar o diretório onde as imagens são armazenadas devido à falta de espaço em disco, abra o terminal PowerShell e execute o comando: `setx VAGRANT_HOME "D:\TMP\vagrantbox\"` (Altere o caminho para o diretório no disco onde você possui espaço disponível.) O `setx` grava de forma permanente, mas só vale para terminais abertos **depois** dele; para usar no terminal atual, rode também `$env:VAGRANT_HOME = "D:\TMP\vagrantbox\"`.
+
+- Para economizar disco ao subir várias VMs da mesma box, use clone vinculado: dentro do bloco `config.vm.provider "virtualbox"`, acrescente `vb.linked_clone = true`. A VM passa a guardar só as diferenças em relação à box.
+
+- **VM Windows congela ou "perde a rede" alguns minutos depois do boot**: acontece quando o host tem Hyper-V ligado (Docker Desktop, WSL2). Confira se o `Vagrantfile` tem `vb.customize ["modifyvm", :id, "--paravirtprovider", "none"]` e rode `vagrant reload`.
+
+- **`vagrant up` trava em "Configuring and enabling network interfaces"** (VM Linux): a VM já está no ar, só o IP da rede privada não foi configurado. Interrompa com `Ctrl+C`, rode `vagrant reload` e, se repetir, acesse com `vagrant ssh` e verifique o IP com `ip -br addr`.
 
 - Você pode acessar diretamente a documentação para mais detalhes [aqui](https://developer.hashicorp.com/vagrant/docs)
     
