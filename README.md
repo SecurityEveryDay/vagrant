@@ -108,10 +108,10 @@ cd C:\vagrant\linux-ubuntu
 ### 5.2. Inicializar o Vagrantfile
 
 ```powershell
-vagrant init SecDay/ubuntu
+vagrant init SecDay/ubuntu https://boxes.secday.com.br/ubuntu/metadata.json
 ```
 
-Isso cria um `Vagrantfile` básico usando a box `SecDay/ubuntu`.
+Isso cria um `Vagrantfile` básico usando a box `SecDay/ubuntu`, baixada do servidor da SecDay (`box_url`).
 
 ### 5.3. Exemplo de Vagrantfile para Linux (SSH) da SecDay
 
@@ -122,6 +122,7 @@ Vagrant.configure("2") do |config|
   GRUPO_VBOX = "/SecDay"
   # Box base
   config.vm.box = "SecDay/ubuntu"
+  config.vm.box_url = "https://boxes.secday.com.br/ubuntu/metadata.json"
   config.vm.hostname = "secday.local"
   config.vm.box_version = "1.0.1"
   config.vm.network "private_network", ip: "192.168.56.10"
@@ -196,7 +197,7 @@ cd C:\vagrant\windows-server
 ### 6.2. Inicializar com a box Windows 
 
 ```powershell
-vagrant init SecDay/windows_2022
+vagrant init SecDay/windows_2022 https://boxes.secday.com.br/windows_2022/metadata.json
 ```
 
 ### 6.3. Exemplo de Vagrantfile para o Windows
@@ -205,6 +206,7 @@ vagrant init SecDay/windows_2022
 Vagrant.configure("2") do |config|
   GRUPO_VBOX = "/SecDay"
   config.vm.box = "SecDay/windows_2022"
+  config.vm.box_url = "https://boxes.secday.com.br/windows_2022/metadata.json"
   config.vm.box_version = "1.0.0"
   config.vm.hostname = "SECDAY-WIN2022"
   config.vm.network "private_network", ip: "192.168.56.11"
@@ -259,7 +261,7 @@ cd C:\vagrant\kali
 ### 7.2. Inicializar com a box Kali 
 
 ```powershell
-vagrant init SecDay/kali
+vagrant init SecDay/kali https://boxes.secday.com.br/kali/metadata.json
 ```
 
 ### 7.3. Exemplo de Vagrantfile para o Kali
@@ -268,6 +270,7 @@ vagrant init SecDay/kali
 Vagrant.configure("2") do |config|
    GRUPO_VBOX = "/SecDay"
    config.vm.box      = "SecDay/kali"
+   config.vm.box_url  = "https://boxes.secday.com.br/kali/metadata.json"
    config.vm.hostname = "kali.local"
    config.vm.network "private_network", ip: "192.168.56.12"
    config.vm.network "forwarded_port", guest: 3389, host: 33892, protocol: "tcp", auto_correct: true
@@ -372,6 +375,8 @@ vagrant box update
 - Verifique se o **VirtualBox** está atualizado e compatível com a versão do Vagrant.
     
 - Evite abrir/alterar a VM diretamente pelo VirtualBox enquanto o Vagrant está gerenciando a máquina.
+
+- **Erro "box could not be found" ao subir uma box da SecDay**: o registro público da HashiCorp (Vagrant Cloud) encerra em 31/12/2026 e as boxes da SecDay agora ficam no nosso servidor. Se o seu `Vagrantfile` veio de um vídeo ou tutorial antigo, acrescente a linha `config.vm.box_url` logo abaixo de `config.vm.box`, como nos exemplos deste guia (ex.: `config.vm.box_url = "https://boxes.secday.com.br/ubuntu/metadata.json"`). Quem já tinha a box baixada não precisa baixar de novo.
 
 - Caso você precise alterar o diretório onde as imagens são armazenadas devido à falta de espaço em disco, abra o terminal PowerShell e execute o comando: `setx VAGRANT_HOME "D:\TMP\vagrantbox\"` (Altere o caminho para o diretório no disco onde você possui espaço disponível.) O `setx` grava de forma permanente, mas só vale para terminais abertos **depois** dele; para usar no terminal atual, rode também `$env:VAGRANT_HOME = "D:\TMP\vagrantbox\"`.
 
